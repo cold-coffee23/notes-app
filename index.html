@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Notes App</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap');
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Poppins,sans-serif;
+}
+
+/* 🌙 dark sunset background */
+body{
+  min-height:100vh;
+  overflow-x:hidden;
+  background: linear-gradient(135deg,#1b1b2f,#2b1d2e,#3a1f2b,#4a2c2a);
+  background-size:300% 300%;
+  animation:bg 12s ease infinite;
+  color:white;
+}
+
+@keyframes bg{
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+
+/* ---------- INTRO PAGE ---------- */
+#intro{
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:20px;
+  text-align:center;
+}
+
+.card{
+  width:90%;
+  max-width:420px;
+
+  background:rgba(255,255,255,0.08);
+  backdrop-filter:blur(18px);
+
+  border-radius:20px;
+  padding:40px;
+
+  border:1px solid rgba(255,255,255,0.15);
+  box-shadow:0 20px 50px rgba(0,0,0,0.4);
+}
+
+.card h1{
+  font-size:26px;
+  color:#ffb3c1;
+}
+
+.card p{
+  margin-top:10px;
+  font-size:14px;
+  opacity:0.8;
+}
+
+.card button{
+  margin-top:20px;
+  width:100%;
+  padding:12px;
+
+  border:none;
+  border-radius:12px;
+  cursor:pointer;
+
+  background:linear-gradient(90deg,#ff758c,#ff7eb3,#d4a373);
+  color:white;
+  font-weight:500;
+}
+
+/* ---------- APP PAGE ---------- */
+#app{
+  display:none;
+  padding:20px;
+  justify-content:center;
+}
+
+.container{
+  width:950px;
+  display:grid;
+  grid-template-columns:1fr 2fr;
+  gap:20px;
+}
+
+/* panels */
+.panel{
+  background:rgba(255,255,255,0.06);
+  backdrop-filter:blur(18px);
+  border-radius:18px;
+  padding:20px;
+
+  border:1px solid rgba(255,255,255,0.1);
+  box-shadow:0 15px 40px rgba(0,0,0,0.3);
+}
+
+h2{
+  font-size:18px;
+  margin-bottom:10px;
+  color:#ffb3c1;
+}
+
+/* inputs */
+input,textarea{
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+
+  border:none;
+  border-radius:12px;
+  outline:none;
+
+  background:rgba(255,255,255,0.08);
+  color:white;
+}
+
+textarea{
+  height:120px;
+  resize:none;
+}
+
+button{
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+
+  border:none;
+  border-radius:12px;
+  cursor:pointer;
+
+  background:linear-gradient(90deg,#ff758c,#ff7eb3,#d4a373);
+  color:white;
+}
+
+/* notes */
+.note{
+  background:rgba(255,255,255,0.08);
+  padding:12px;
+  border-radius:12px;
+  margin-bottom:10px;
+  border:1px solid rgba(255,255,255,0.1);
+}
+
+.note small{
+  display:block;
+  opacity:0.6;
+  margin:5px 0;
+}
+
+/* responsive */
+@media(max-width:768px){
+  .container{
+    grid-template-columns:1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- 🌙 INTRO -->
+<div id="intro">
+  <div class="card">
+    <h1>📝 Notes</h1>
+    <p>Write. Save. Remember.</p>
+    <button onclick="enterApp()">Start</button>
+  </div>
+</div>
+
+<!-- 📝 APP -->
+<div id="app">
+  <div class="container">
+
+    <div class="panel">
+      <h2>Create Note</h2>
+      <input id="title" placeholder="Title"/>
+      <textarea id="content" placeholder="Write your notes..."></textarea>
+      <button onclick="addNote()">Save Note</button>
+    </div>
+
+    <div class="panel">
+      <h2>Your Notes</h2>
+      <div id="notes"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+let notes = JSON.parse(localStorage.getItem("notes")) || [];
+
+function enterApp(){
+  document.getElementById("intro").style.display="none";
+  document.getElementById("app").style.display="flex";
+  render();
+}
+
+function save(){
+  localStorage.setItem("notes",JSON.stringify(notes));
+}
+
+function addNote(){
+  const t=document.getElementById("title");
+  const c=document.getElementById("content");
+
+  if(!t.value && !c.value) return;
+
+  notes.unshift({
+    id:Date.now(),
+    title:t.value || "Untitled",
+    content:c.value,
+    date:new Date().toLocaleString()
+  });
+
+  t.value="";
+  c.value="";
+
+  save();
+  render();
+}
+
+function deleteNote(id){
+  notes=notes.filter(n=>n.id!==id);
+  save();
+  render();
+}
+
+function render(){
+  const box=document.getElementById("notes");
+  box.innerHTML="";
+
+  notes.forEach(n=>{
+    const div=document.createElement("div");
+    div.className="note";
+
+    div.innerHTML=`
+      <b>${n.title}</b>
+      <small>${n.date}</small>
+      <p>${n.content}</p>
+      <button onclick="deleteNote(${n.id})">Delete</button>
+    `;
+
+    box.appendChild(div);
+  });
+}
+</script>
+
+</body>
+</html>
